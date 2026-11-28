@@ -101,25 +101,36 @@ WITH expedition_metrics AS (
       AND skill_after.level IS NOT NULL
   ) AS si ON TRUE
   WHERE e.status = 'Completed'
+),
+scored_expeditions AS (
+  SELECT
+    expedition_id,
+    destination,
+    status,
+    survival_rate,
+    artifacts_value,
+    discovered_sites,
+    encounter_success_rate,
+    skill_improvement,
+    expedition_duration,
+    ROUND((
+      0.30 * (COALESCE(survival_rate, 0) / 100.0) +
+      0.25 * COALESCE(artifacts_value::numeric / NULLIF(MAX(artifacts_value) OVER (), 0), 0) +
+      0.20 * (COALESCE(encounter_success_rate, 0) / 100.0) +
+      0.15 * COALESCE(skill_improvement::numeric / NULLIF(MAX(skill_improvement) OVER (), 0), 0) +
+      0.10 * COALESCE(discovered_sites::numeric / NULLIF(MAX(discovered_sites) OVER (), 0), 0)
+    ), 2) AS overall_success_score,
+    related_entities
+  FROM expedition_metrics
 )
-SELECT
-  expedition_id,
-  destination,
-  status,
-  survival_rate,
-  artifacts_value,
-  discovered_sites,
-  encounter_success_rate,
-  skill_improvement,
-  expedition_duration,
-  ROUND((
-    0.30 * (COALESCE(survival_rate, 0) / 100.0) +
-    0.25 * COALESCE(artifacts_value::numeric / NULLIF(MAX(artifacts_value) OVER (), 0), 0) +
-    0.20 * (COALESCE(encounter_success_rate, 0) / 100.0) +
-    0.15 * COALESCE(skill_improvement::numeric / NULLIF(MAX(skill_improvement) OVER (), 0), 0) +
-    0.10 * COALESCE(discovered_sites::numeric / NULLIF(MAX(discovered_sites) OVER (), 0), 0)
-  ), 2) AS overall_success_score,
-  related_entities
-FROM expedition_metrics
-ORDER BY overall_success_score DESC, survival_rate DESC
+SELECT jsonb_pretty(
+  COALESCE(
+    jsonb_agg(
+      to_jsonb(se)
+      ORDER BY se.overall_success_score DESC, se.survival_rate DESC
+    ),
+    '[]'::jsonb
+  )
+) AS expeditions_report
+FROM scored_expeditions se
 ;
