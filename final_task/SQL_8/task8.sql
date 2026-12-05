@@ -1,24 +1,27 @@
 WITH outcome_data AS (
   SELECT
-    COUNT(ca.attack_id) FILTER (WHERE ca.outcome = 'breached') AS breached_count,
-    COUNT(ca.attack_id) FILTER (WHERE ca.outcome = 'repelled') AS defended_count,
-    COUNT(ca.attack_id) AS total_attacks_count
-  FROM creature_attacks ca
+    COUNT(attack_id) FILTER (WHERE outcome = 'breached') AS breached_count,
+    COUNT(attack_id) FILTER (WHERE outcome = 'repelled') AS defended_count,
+    COUNT(attack_id) AS total_attacks_count
+  FROM creature_attacks
 ),
+
 last_sightings AS (
-  SELECT DISTINCT ON (cs.creature_id)
-    cs.creature_id,
-    cs.date AS last_sighting_date
-  FROM creature_sightings cs
-  ORDER BY cs.creature_id, cs.date DESC
+  SELECT DISTINCT ON (creature_id)
+    creature_id,
+    date AS last_sighting_date
+  FROM creature_sightings
+  ORDER BY creature_id ASC, date DESC
 ),
+
 territory_proximities AS (
   SELECT
     ct.creature_id,
     MIN(ct.distance_to_fortress) AS territory_proximity
-  FROM creature_territories ct
+  FROM creature_territories AS ct
   GROUP BY ct.creature_id
 ),
+
 active_threats AS (
   SELECT
     c.type AS creature_type,
@@ -26,46 +29,55 @@ active_threats AS (
     MAX(ls.last_sighting_date) AS last_sighting_date,
     MIN(tp.territory_proximity) AS territory_proximity,
     SUM(c.estimated_population) AS estimated_numbers,
-    COALESCE(json_agg(DISTINCT c.creature_id ORDER BY c.creature_id), '[]'::json) AS creature_ids
-  FROM creatures c
-  LEFT JOIN last_sightings ls ON ls.creature_id = c.creature_id
-  LEFT JOIN territory_proximities tp ON tp.creature_id = c.creature_id
+    COALESCE(
+      JSON_AGG(DISTINCT c.creature_id ORDER BY c.creature_id), '[]'::json
+    ) AS creature_ids
+  FROM creatures AS c
+  LEFT JOIN last_sightings AS ls ON c.creature_id = ls.creature_id
+  LEFT JOIN territory_proximities AS tp ON c.creature_id = tp.creature_id
   WHERE c.active = TRUE
   GROUP BY c.type
 ),
+
 active_threats_json AS (
   SELECT
-    COALESCE(json_agg(jsonb_build_object(
-      'creature_type', at.creature_type,
-      'threat_level', at.threat_level,
-      'last_sighting_date', at.last_sighting_date,
-      'territory_proximity', at.territory_proximity,
-      'estimated_numbers', at.estimated_numbers,
-      'creature_ids', at.creature_ids
-    ) ORDER BY at.threat_level DESC), '[]'::json) AS data
-  FROM active_threats at
+    COALESCE(JSON_AGG(JSONB_BUILD_OBJECT(
+      'creature_type', creature_type,
+      'threat_level', threat_level,
+      'last_sighting_date', last_sighting_date,
+      'territory_proximity', territory_proximity,
+      'estimated_numbers', estimated_numbers,
+      'creature_ids', creature_ids
+    ) ORDER BY threat_level DESC), '[]'::json) AS json_data
+  FROM active_threats
 ),
+
 -- группируется по зоне крепости (l.zone, l.name)
-/*vulnerability_analysis AS (
-
+vulnerability_analysis AS (
+  
 ),
+
 -- группируется по типу защитного сооружения (ds.structure_type)
-defence_effectiveness AS (
+/*defence_effectiveness AS (
 
 ),
+
 -- группируется по военному отряду (ms.squad_id, ms.name)
 military_readiness_assessment AS (
 
 ),
+
 -- группируется по году нападения (EXTRACT(YEAR FROM ca.date))
 security_evolution AS (
 
 ),*/
+
 security_analysis_json AS (
-  SELECT json_build_object(
-    'threat_assessment', jsonb_build_object(
+  SELECT JSON_BUILD_OBJECT(
+    'threat_assessment', JSONB_BUILD_OBJECT(
       'current_threat_level', (
-        SELECT CASE
+        SELECT
+          CASE
             WHEN threat_level >= 5 THEN 'Critical'
             WHEN threat_level = 4 THEN 'High'
             WHEN threat_level = 3 THEN 'Moderate'
@@ -81,14 +93,19 @@ security_analysis_json AS (
     'defence_effectiveness', ,
     'military_readiness_assessment', ,
     'security_evolution', */
-  ) AS data
+  ) AS json_data
 )
 
-SELECT jsonb_pretty(
-  jsonb_build_object(
+SELECT JSONB_PRETTY(
+  JSONB_BUILD_OBJECT(
     'total_recorded_attacks', (SELECT COUNT(attack_id) FROM creature_attacks),
-    'unique_attackers', (SELECT COUNT(DISTINCT creature_id) FROM creature_attacks),
-    'overall_defense_success_rate', (SELECT ROUND(100.0 * defended_count / NULLIF(total_attacks_count, 0), 2) FROM outcome_data),
-    'security_analysis', (SELECT data FROM security_analysis_json)
+    'unique_attackers',
+    (SELECT COUNT(DISTINCT creature_id) FROM creature_attacks),
+    'overall_defense_success_rate',
+    (
+      SELECT ROUND(100.0 * defended_count / NULLIF(total_attacks_count, 0), 2)
+      FROM outcome_data
+    ),
+    'security_analysis', (SELECT json_data FROM security_analysis_json)
   )
 ) AS result;
