@@ -255,10 +255,43 @@ military_readiness_assessment_json AS (
   LEFT JOIN squad_combat_effectiveness AS sce ON sam.squad_id = sce.squad_id
 ),
 
--- группируется по году нападения (EXTRACT(YEAR FROM ca.date))
-/*security_evolution AS (
+yearly_security AS (
+  SELECT
+    EXTRACT(YEAR FROM ca.date)::int AS attack_year,
+    (
+      100.0 * COUNT(ca.attack_id) FILTER (WHERE ca.outcome = 'repelled')
+      / NULLIF(COUNT(ca.attack_id), 0)
+    ) AS defence_success_rate,
+    COUNT(ca.attack_id) AS total_attacks_count,
+    SUM(ca.casualties) AS casualties
+  FROM creature_attacks AS ca
+  GROUP BY EXTRACT(YEAR FROM ca.date)
+),
 
-),*/
+year_over_year_improvements AS (
+  SELECT
+    attack_year,
+    ROUND(
+      defence_success_rate - LAG(defence_success_rate) OVER (ORDER BY attack_year ASC),
+      2
+    ) AS year_over_year_improvement
+  FROM yearly_security
+),
+
+security_evolution_json AS (
+  SELECT
+    COALESCE(JSON_AGG(
+      JSON_BUILD_OBJECT(
+        'year', ys.attack_year,
+        'defense_success_rate', ROUND(ys.defence_success_rate, 2),
+        'total_attacks', ys.total_attacks_count,
+        'casualties', ys.casualties,
+        'year_over_year_improvement', yoyi.year_over_year_improvement
+      ) ORDER BY ys.attack_year ASC
+    ), '[]'::json) AS json_data
+  FROM yearly_security AS ys
+  LEFT JOIN year_over_year_improvements AS yoyi ON ys.attack_year = yoyi.attack_year
+),
 
 security_analysis_json AS (
   SELECT JSON_BUILD_OBJECT(
@@ -279,8 +312,8 @@ security_analysis_json AS (
     ),
     'vulnerability_analysis', (SELECT json_data FROM vulnerability_analysis_json),
     'defense_effectiveness', (SELECT json_data FROM defense_effectiveness_json),
-    'military_readiness_assessment', (SELECT json_data FROM military_readiness_assessment_json)/*,
-    'security_evolution', */
+    'military_readiness_assessment', (SELECT json_data FROM military_readiness_assessment_json),
+    'security_evolution', (SELECT json_data FROM security_evolution_json)
   ) AS json_data
 )
 
