@@ -115,8 +115,8 @@ vulnerability_scores AS (
   SELECT
     va.zone_id,
     ROUND((
-      0.35 * COALESCE((va.historical_breaches / NULLIF(MAX(va.historical_breaches) OVER (), 0)))
-      + 0.30 * COALESCE((va.military_response_time / NULLIF(MAX(va.military_response_time) OVER (), 0)))
+      0.35 * COALESCE((va.historical_breaches / NULLIF(MAX(va.historical_breaches) OVER (), 0)), 0)
+      + 0.30 * COALESCE((va.military_response_time / NULLIF(MAX(va.military_response_time) OVER (), 0)), 0)
       + 0.25 * (1 - (va.fortification_level / 3.0))
       + 0.10 * (1 - LEAST(COALESCE(zs.structures_count, 0) / 3.0, 1.0))
     ), 2) AS vulnerability_score
@@ -146,18 +146,29 @@ vulnerability_analysis_json AS (
   LEFT JOIN zone_squads AS zsq ON va.zone_id = zsq.zone_id
 ),
 
--- группируется по типу защитного сооружения (ds.structure_type)
+defense_effectiveness AS (
+  SELECT
+    ds.structure_type,
+    COALESCE(AVG(ads.effectiveness), 0) AS effectiveness_rate,
+    COALESCE(AVG(ca.enemy_casualties), 0) AS avg_enemy_casualties,
+    COALESCE(JSON_AGG(DISTINCT ds.defense_structure_id ORDER BY ds.defense_structure_id), '[]'::json) AS structure_ids
+  FROM defense_structures AS ds
+  LEFT JOIN attack_defense_structures AS ads ON ds.defense_structure_id = ads.defense_structure_id
+  LEFT JOIN creature_attacks AS ca ON ads.attack_id = ca.attack_id
+  GROUP BY ds.structure_type
+),
+
 defense_effectiveness_json AS (
   SELECT
     COALESCE(JSON_AGG(
       JSON_BUILD_OBJECT(
-        'defence_type', de.defence_type,
-        'effectiveness_rate', de.effectiveness_rate,
-        'avg_enemy_casualties', de.avg_enemy_casualties,
+        'defense_type', de.structure_type,
+        'effectiveness_rate', ROUND(de.effectiveness_rate, 2),
+        'avg_enemy_casualties', ROUND(de.avg_enemy_casualties, 1),
         'structure_ids', de.structure_ids
-      )
+      ) ORDER BY de.effectiveness_rate DESC
     ), '[]'::json) AS json_data
-  FROM defence_effectiveness AS de
+  FROM defense_effectiveness AS de
 ),
 
 -- группируется по военному отряду (ms.squad_id, ms.name)
