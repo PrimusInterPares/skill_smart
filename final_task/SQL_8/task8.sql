@@ -171,13 +171,92 @@ defense_effectiveness_json AS (
   FROM defense_effectiveness AS de
 ),
 
--- группируется по военному отряду (ms.squad_id, ms.name)
-/*military_readiness_assessment AS (
+squad_active_members AS (
+  SELECT
+    ms.squad_id,
+    ms.name AS squad_name,
+    COUNT(DISTINCT sm.dwarf_id ORDER BY sm.dwarf_id) FILTER (WHERE sm.exit_date IS NULL) AS active_members_count
+  FROM military_squads AS ms
+  LEFT JOIN squad_members AS sm ON ms.squad_id = sm.squad_id
+  GROUP BY ms.squad_id, ms.name
+),
 
+latest_combat_skills AS (
+  SELECT DISTINCT ON (sm.squad_id, sm.dwarf_id, ds.skill_id)
+    sm.squad_id,
+    ds.level
+  FROM squad_members AS sm
+  INNER JOIN dwarf_skills AS ds ON sm.dwarf_id = ds.dwarf_id
+  INNER JOIN skills AS s ON ds.skill_id = s.skill_id
+  WHERE
+    s.skill_type = 'combat'
+    AND sm.exit_date IS NULL
+  ORDER BY sm.squad_id ASC, sm.dwarf_id ASC, ds.skill_id ASC, ds.date DESC
+),
+
+squad_combat_skills AS (
+  SELECT
+    squad_id,
+    AVG(level) AS avg_skill_level
+  FROM latest_combat_skills
+  GROUP BY squad_id
+),
+
+squad_combat_effectiveness AS (
+  SELECT
+    squad_id,
+    COUNT(*) FILTER (WHERE outcome = 'victory')::numeric / NULLIF(COUNT(*), 0) AS squad_combat_eff
+  FROM squad_battles
+  GROUP BY squad_id
+),
+
+military_readiness AS (
+  SELECT
+    sam.squad_id,
+    ROUND(
+      0.25 * COALESCE(sam.active_members_count / NULLIF(MAX(sam.active_members_count) OVER (), 0), 0)
+      + 0.40 * COALESCE(scs.avg_skill_level / NULLIF(MAX(scs.avg_skill_level) OVER (), 0), 0)
+      + 0.35 * COALESCE(sce.squad_combat_eff / NULLIF(MAX(sce.squad_combat_eff) OVER (), 0), 0),
+      2
+    ) AS readiness_score
+  FROM squad_active_members AS sam
+  LEFT JOIN squad_combat_skills AS scs ON sam.squad_id = scs.squad_id
+  LEFT JOIN squad_combat_effectiveness AS sce ON sam.squad_id = sce.squad_id
+),
+
+squad_coverage AS (
+  SELECT
+    squad_id,
+    COALESCE(JSON_AGG(JSON_BUILD_OBJECT(
+      'zone_id', zone_id,
+      'response_time', response_time_minutes
+    ) ORDER BY zone_id), '[]'::json) AS response_coverage
+  FROM military_coverage_zones
+  GROUP BY squad_id
+),
+
+military_readiness_assessment_json AS (
+  SELECT
+    COALESCE(JSON_AGG(
+      JSON_BUILD_OBJECT(
+        'squad_id', sam.squad_id,
+        'squad_name', sam.squad_name,
+        'readiness_score', mr.readiness_score,
+        'active_members', sam.active_members_count,
+        'avg_combat_skill', ROUND(COALESCE(scs.avg_skill_level, 0), 2),
+        'combat_effectiveness', ROUND(COALESCE(sce.squad_combat_eff, 0), 2),
+        'response_coverage', COALESCE(sc.response_coverage, '[]'::json)
+      ) ORDER BY mr.readiness_score DESC
+    ), '[]'::json) AS json_data
+  FROM squad_active_members AS sam
+  LEFT JOIN military_readiness AS mr ON sam.squad_id = mr.squad_id
+  LEFT JOIN squad_coverage AS sc ON sam.squad_id = sc.squad_id
+  LEFT JOIN squad_combat_skills AS scs ON sam.squad_id = scs.squad_id
+  LEFT JOIN squad_combat_effectiveness AS sce ON sam.squad_id = sce.squad_id
 ),
 
 -- группируется по году нападения (EXTRACT(YEAR FROM ca.date))
-security_evolution AS (
+/*security_evolution AS (
 
 ),*/
 
@@ -199,8 +278,8 @@ security_analysis_json AS (
       'active_threats', (SELECT json_data FROM active_threats_json)
     ),
     'vulnerability_analysis', (SELECT json_data FROM vulnerability_analysis_json),
-    'defense_effectiveness', (SELECT json_data FROM defense_effectiveness_json)/*,
-    'military_readiness_assessment', ,
+    'defense_effectiveness', (SELECT json_data FROM defense_effectiveness_json),
+    'military_readiness_assessment', (SELECT json_data FROM military_readiness_assessment_json)/*,
     'security_evolution', */
   ) AS json_data
 )
