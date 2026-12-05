@@ -52,18 +52,116 @@ active_threats_json AS (
   FROM active_threats
 ),
 
--- группируется по зоне крепости (l.zone, l.name)
+location_fostifications AS (
+  SELECT
+    zone_id,
+    AVG(
+      CASE fortification_level
+        WHEN 'high' THEN 3
+        WHEN 'medium' THEN 2
+        WHEN 'low' THEN 1
+      END
+    ) AS fortification_level
+  FROM locations
+  GROUP BY zone_id
+),
+
+military_response_times AS (
+  SELECT
+    l.zone_id,
+    AVG(ca.military_response_time_minutes) AS military_response_time,
+    COUNT(*) FILTER (WHERE ca.outcome = 'breached') AS historical_breaches
+  FROM creature_attacks AS ca
+  INNER JOIN locations AS l ON ca.location_id = l.location_id
+  GROUP BY l.zone_id
+),
+
+zone_structures AS (
+  SELECT
+    l.zone_id,
+    JSON_AGG(DISTINCT ds.defense_structure_id ORDER BY ds.defense_structure_id) AS structure_ids,
+    COUNT(DISTINCT ds.defense_structure_id) AS structures_count
+  FROM locations AS l
+  INNER JOIN defense_structures AS ds ON l.location_id = ds.location_id
+  GROUP BY l.zone_id
+),
+
+zone_squads AS (
+  SELECT
+    zone_id,
+    COUNT(DISTINCT squad_id) AS squads_count,
+    COALESCE(
+      JSON_AGG(DISTINCT squad_id ORDER BY squad_id),
+      '[]'::json
+    ) AS squad_ids
+  FROM military_coverage_zones
+  GROUP BY zone_id
+),
+
 vulnerability_analysis AS (
-  
+  SELECT
+    z.zone_id,
+    z.name AS zone_name,
+    MIN(lf.fortification_level) AS fortification_level,
+    AVG(mrt.military_response_time) AS military_response_time,
+    MIN(mrt.historical_breaches) AS historical_breaches
+  FROM zones AS z
+  LEFT JOIN location_fostifications AS lf ON z.zone_id = lf.zone_id
+  LEFT JOIN military_response_times AS mrt ON z.zone_id = mrt.zone_id
+  GROUP BY z.zone_id, zone_name
+),
+
+vulnerability_scores AS (
+  SELECT
+    va.zone_id,
+    ROUND((
+      0.35 * COALESCE((va.historical_breaches / NULLIF(MAX(va.historical_breaches) OVER (), 0)))
+      + 0.30 * COALESCE((va.military_response_time / NULLIF(MAX(va.military_response_time) OVER (), 0)))
+      + 0.25 * (1 - (va.fortification_level / 3.0))
+      + 0.10 * (1 - LEAST(COALESCE(zs.structures_count, 0) / 3.0, 1.0))
+    ), 2) AS vulnerability_score
+  FROM vulnerability_analysis AS va
+  LEFT JOIN zone_structures AS zs ON va.zone_id = zs.zone_id
+),
+
+vulnerability_analysis_json AS (
+  SELECT
+    COALESCE(JSON_AGG(
+      JSON_BUILD_OBJECT(
+        'zone_id', va.zone_id,
+        'zone_name', va.zone_name,
+        'vulnerability_score', vs.vulnerability_score,
+        'historical_breaches', COALESCE(ROUND(va.historical_breaches, 2), 0),
+        'fortification_level', COALESCE(ROUND(va.fortification_level, 2), 0),
+        'military_response_time', COALESCE(ROUND(va.military_response_time, 2), 0),
+        'defense_coverage', JSON_BUILD_OBJECT(
+          'structure_ids', COALESCE(zst.structure_ids, '[]'::json),
+          'squad_ids', COALESCE(zsq.squad_ids, '[]'::json)
+        )
+      ) ORDER BY vs.vulnerability_score DESC
+    ), '[]'::json) AS json_data
+  FROM vulnerability_analysis AS va
+  LEFT JOIN vulnerability_scores AS vs ON va.zone_id = vs.zone_id
+  LEFT JOIN zone_structures AS zst ON va.zone_id = zst.zone_id
+  LEFT JOIN zone_squads AS zsq ON va.zone_id = zsq.zone_id
 ),
 
 -- группируется по типу защитного сооружения (ds.structure_type)
-/*defence_effectiveness AS (
-
+defense_effectiveness_json AS (
+  SELECT
+    COALESCE(JSON_AGG(
+      JSON_BUILD_OBJECT(
+        'defence_type', de.defence_type,
+        'effectiveness_rate', de.effectiveness_rate,
+        'avg_enemy_casualties', de.avg_enemy_casualties,
+        'structure_ids', de.structure_ids
+      )
+    ), '[]'::json) AS json_data
+  FROM defence_effectiveness AS de
 ),
 
 -- группируется по военному отряду (ms.squad_id, ms.name)
-military_readiness_assessment AS (
+/*military_readiness_assessment AS (
 
 ),
 
@@ -87,10 +185,10 @@ security_analysis_json AS (
         ORDER BY threat_level DESC
         LIMIT 1
       ),
-      'active_threats', (SELECT data FROM active_threats_json)
-    )/*,
-    'vulnerability_analysis', ,
-    'defence_effectiveness', ,
+      'active_threats', (SELECT json_data FROM active_threats_json)
+    ),
+    'vulnerability_analysis', (SELECT json_data FROM vulnerability_analysis_json),
+    'defense_effectiveness', (SELECT json_data FROM defense_effectiveness_json)/*,
     'military_readiness_assessment', ,
     'security_evolution', */
   ) AS json_data
@@ -99,8 +197,7 @@ security_analysis_json AS (
 SELECT JSONB_PRETTY(
   JSONB_BUILD_OBJECT(
     'total_recorded_attacks', (SELECT COUNT(attack_id) FROM creature_attacks),
-    'unique_attackers',
-    (SELECT COUNT(DISTINCT creature_id) FROM creature_attacks),
+    'unique_attackers', (SELECT COUNT(DISTINCT creature_id) FROM creature_attacks),
     'overall_defense_success_rate',
     (
       SELECT ROUND(100.0 * defended_count / NULLIF(total_attacks_count, 0), 2)
