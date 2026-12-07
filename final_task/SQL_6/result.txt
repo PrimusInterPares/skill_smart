@@ -1,0 +1,249 @@
+                    result                     
+-----------------------------------------------
+ [                                            +
+     {                                        +
+         "squad_id": 403,                     +
+         "victories": 8,                      +
+         "squad_name": "Crossbow Legends",    +
+         "leader_name": "Dokath Targetmaster",+
+         "casualty_rate": 80.00,              +
+         "total_battles": 10,                 +
+         "formation_type": "Ranged",          +
+         "retention_rate": 70.00,             +
+         "current_members": 7,                +
+         "related_entities": {                +
+             "member_ids": [                  +
+                 106,                         +
+                 109,                         +
+                 114,                         +
+                 116,                         +
+                 119,                         +
+                 123,                         +
+                 125                          +
+             ],                               +
+             "training_ids": [                +
+                 920,                         +
+                 921,                         +
+                 922,                         +
+                 923,                         +
+                 924                          +
+             ],                               +
+             "equipment_ids": [               +
+                 5020,                        +
+                 5021,                        +
+                 5022                         +
+             ],                               +
+             "battle_report_ids": [           +
+                 1120,                        +
+                 1121,                        +
+                 1122,                        +
+                 1123,                        +
+                 1124,                        +
+                 1125,                        +
+                 1126,                        +
+                 1127,                        +
+                 1128,                        +
+                 1129                         +
+             ]                                +
+         },                                   +
+         "total_members_ever": 10,            +
+         "victory_percentage": 80.00,         +
+         "avg_equipment_quality": 5.00,       +
+         "casualty_exchange_ratio": 5.25,     +
+         "total_training_sessions": 5,        +
+         "avg_training_effectiveness": 0.86,  +
+         "overall_effectiveness_score": 0.834,+
+         "training_battle_correlation": 0.65, +
+         "avg_combat_skill_improvement": 4.14 +
+     },                                       +
+     {                                        +
+         "squad_id": 401,                     +
+         "victories": 11,                     +
+         "squad_name": "The Axe Lords",       +
+         "leader_name": "Urist McAxelord",    +
+         "casualty_rate": 100.00,             +
+         "total_battles": 14,                 +
+         "formation_type": "Melee",           +
+         "retention_rate": 66.67,             +
+         "current_members": 8,                +
+         "related_entities": {                +
+             "member_ids": [                  +
+                 102,                         +
+                 104,                         +
+                 105,                         +
+                 107,                         +
+                 110,                         +
+                 115,                         +
+                 118,                         +
+                 122                          +
+             ],                               +
+             "training_ids": [                +
+                 901,                         +
+                 902,                         +
+                 903,                         +
+                 904,                         +
+                 905,                         +
+                 906                          +
+             ],                               +
+             "equipment_ids": [               +
+                 5001,                        +
+                 5002,                        +
+                 5003,                        +
+                 5004                         +
+             ],                               +
+             "battle_report_ids": [           +
+                 1101,                        +
+                 1102,                        +
+                 1103,                        +
+                 1104,                        +
+                 1105,                        +
+                 1106,                        +
+                 1107,                        +
+                 1108,                        +
+                 1109,                        +
+                 1110,                        +
+                 1111,                        +
+                 1112,                        +
+                 1113,                        +
+                 1114                         +
+             ]                                +
+         },                                   +
+         "total_members_ever": 12,            +
+         "victory_percentage": 78.57,         +
+         "avg_equipment_quality": 4.40,       +
+         "casualty_exchange_ratio": 3.75,     +
+         "total_training_sessions": 6,        +
+         "avg_training_effectiveness": 0.82,  +
+         "overall_effectiveness_score": 0.783,+
+         "training_battle_correlation": 0.57, +
+         "avg_combat_skill_improvement": 3.75 +
+     },                                       +
+     {                                        +
+         "squad_id": 1,                       +
+         "victories": 1,                      +
+         "squad_name": "Axe Guard",           +
+         "leader_name": "Urist",              +
+         "casualty_rate": 50.00,              +
+         "total_battles": 1,                  +
+         "formation_type": "axe",             +
+         "retention_rate": 100.00,            +
+         "current_members": 2,                +
+         "related_entities": {                +
+             "member_ids": [                  +
+                 1,                           +
+                 3                            +
+             ],                               +
+             "training_ids": [                +
+                 1                            +
+             ],                               +
+             "equipment_ids": [               +
+                 1                            +
+             ],                               +
+             "battle_report_ids": [           +
+                 1                            +
+             ]                                +
+         },                                   +
+         "total_members_ever": 2,             +
+         "victory_percentage": 100.00,        +
+         "avg_equipment_quality": 3.00,       +
+         "casualty_exchange_ratio": 6.00,     +
+         "total_training_sessions": 1,        +
+         "avg_training_effectiveness": 0.80,  +
+         "overall_effectiveness_score": 0.695,+
+         "training_battle_correlation": null, +
+         "avg_combat_skill_improvement": null +
+     },                                       +
+     {                                        +
+         "squad_id": 2,                       +
+         "victories": 0,                      +
+         "squad_name": "Hammer Patrol",       +
+         "leader_name": "Doren",              +
+         "casualty_rate": null,               +
+         "total_battles": 0,                  +
+         "formation_type": "hammer",          +
+         "retention_rate": 100.00,            +
+         "current_members": 1,                +
+         "related_entities": {                +
+             "member_ids": [                  +
+                 2                            +
+             ],                               +
+             "training_ids": [                +
+             ],                               +
+             "equipment_ids": [               +
+             ],                               +
+             "battle_report_ids": [           +
+             ]                                +
+         },                                   +
+         "total_members_ever": 1,             +
+         "victory_percentage": null,          +
+         "avg_equipment_quality": null,       +
+         "casualty_exchange_ratio": null,     +
+         "total_training_sessions": 0,        +
+         "avg_training_effectiveness": null,  +
+         "overall_effectiveness_score": 0.200,+
+         "training_battle_correlation": null, +
+         "avg_combat_skill_improvement": null +
+     },                                       +
+     {                                        +
+         "squad_id": 3,                       +
+         "victories": 0,                      +
+         "squad_name": "Silver Watch",        +
+         "leader_name": "Masha",              +
+         "casualty_rate": null,               +
+         "total_battles": 0,                  +
+         "formation_type": "crossbow",        +
+         "retention_rate": null,              +
+         "current_members": 0,                +
+         "related_entities": {                +
+             "member_ids": [                  +
+             ],                               +
+             "training_ids": [                +
+             ],                               +
+             "equipment_ids": [               +
+             ],                               +
+             "battle_report_ids": [           +
+             ]                                +
+         },                                   +
+         "total_members_ever": 0,             +
+         "victory_percentage": null,          +
+         "avg_equipment_quality": null,       +
+         "casualty_exchange_ratio": null,     +
+         "total_training_sessions": 0,        +
+         "avg_training_effectiveness": null,  +
+         "overall_effectiveness_score": 0.000,+
+         "training_battle_correlation": null, +
+         "avg_combat_skill_improvement": null +
+     },                                       +
+     {                                        +
+         "squad_id": 405,                     +
+         "victories": 0,                      +
+         "squad_name": "Reserve Guard",       +
+         "leader_name": "Zuglar Lonewolf",    +
+         "casualty_rate": null,               +
+         "total_battles": 0,                  +
+         "formation_type": "Defensive",       +
+         "retention_rate": null,              +
+         "current_members": 0,                +
+         "related_entities": {                +
+             "member_ids": [                  +
+             ],                               +
+             "training_ids": [                +
+             ],                               +
+             "equipment_ids": [               +
+             ],                               +
+             "battle_report_ids": [           +
+             ]                                +
+         },                                   +
+         "total_members_ever": 0,             +
+         "victory_percentage": null,          +
+         "avg_equipment_quality": null,       +
+         "casualty_exchange_ratio": null,     +
+         "total_training_sessions": 0,        +
+         "avg_training_effectiveness": null,  +
+         "overall_effectiveness_score": 0.000,+
+         "training_battle_correlation": null, +
+         "avg_combat_skill_improvement": null +
+     }                                        +
+ ]
+(1 row)
+

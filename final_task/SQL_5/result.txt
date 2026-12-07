@@ -1,0 +1,163 @@
+                     result                     
+------------------------------------------------
+ [                                             +
+     {                                         +
+         "workshop_id": 1,                     +
+         "workshop_name": "Masonry Workshop",  +
+         "workshop_type": "masonry",           +
+         "related_entities": {                 +
+             "product_ids": [                  +
+                 1                             +
+             ],                                +
+             "project_ids": [                  +
+                 1                             +
+             ],                                +
+             "material_ids": [                 +
+                 2                             +
+             ],                                +
+             "craftsdwarf_ids": [              +
+                 2                             +
+             ]                                 +
+         },                                    +
+         "num_craftsdwarves": 1,               +
+         "daily_production_rate": 40.00,       +
+         "total_production_value": 400,        +
+         "total_quantity_produced": 40,        +
+         "value_per_material_unit": 4.00,      +
+         "average_craftsdwarf_skill": 6.00,    +
+         "material_conversion_ratio": 0.40,    +
+         "skill_quality_correlation": null,    +
+         "workshop_utilization_percent": 100.00+
+     },                                        +
+     {                                         +
+         "workshop_id": 2,                     +
+         "workshop_name": "Smelter",           +
+         "workshop_type": "smelting",          +
+         "related_entities": {                 +
+             "product_ids": [                  +
+                 2                             +
+             ],                                +
+             "project_ids": [                  +
+                 2                             +
+             ],                                +
+             "material_ids": [                 +
+                 1                             +
+             ],                                +
+             "craftsdwarf_ids": [              +
+                 1                             +
+             ]                                 +
+         },                                    +
+         "num_craftsdwarves": 1,               +
+         "daily_production_rate": 15.00,       +
+         "total_production_value": 375,        +
+         "total_quantity_produced": 15,        +
+         "value_per_material_unit": 7.50,      +
+         "average_craftsdwarf_skill": 9.00,    +
+         "material_conversion_ratio": 0.30,    +
+         "skill_quality_correlation": null,    +
+         "workshop_utilization_percent": 100.00+
+     },                                        +
+     {                                         +
+         "workshop_id": 3,                     +
+         "workshop_name": "Carpenter Workshop",+
+         "workshop_type": "carpentry",         +
+         "related_entities": {                 +
+             "product_ids": [                  +
+             ],                                +
+             "project_ids": [                  +
+             ],                                +
+             "material_ids": [                 +
+             ],                                +
+             "craftsdwarf_ids": [              +
+             ]                                 +
+         },                                    +
+         "num_craftsdwarves": 0,               +
+         "daily_production_rate": null,        +
+         "total_production_value": 0,          +
+         "total_quantity_produced": 0,         +
+         "value_per_material_unit": null,      +
+         "average_craftsdwarf_skill": null,    +
+         "material_conversion_ratio": null,    +
+         "skill_quality_correlation": null,    +
+         "workshop_utilization_percent": 0.00  +
+     },                                        +
+     {                                         +
+         "workshop_id": 301,                   +
+         "workshop_name": "Royal Forge",       +
+         "workshop_type": "Smithy",            +
+         "related_entities": {                 +
+             "product_ids": [                  +
+                 801,                          +
+                 802,                          +
+                 803,                          +
+                 804,                          +
+                 805,                          +
+                 806                           +
+             ],                                +
+             "project_ids": [                  +
+                 701,                          +
+                 702,                          +
+                 703                           +
+             ],                                +
+             "material_ids": [                 +
+                 201,                          +
+                 204,                          +
+                 208,                          +
+                 210                           +
+             ],                                +
+             "craftsdwarf_ids": [              +
+                 101,                          +
+                 103,                          +
+                 108,                          +
+                 115                           +
+             ]                                 +
+         },                                    +
+         "num_craftsdwarves": 4,               +
+         "daily_production_rate": 64.00,       +
+         "total_production_value": 356500,     +
+         "total_quantity_produced": 256,       +
+         "value_per_material_unit": 2173.78,   +
+         "average_craftsdwarf_skill": 7.25,    +
+         "material_conversion_ratio": 1.56,    +
+         "skill_quality_correlation": 0.96,    +
+         "workshop_utilization_percent": 40.00 +
+     },                                        +
+     {                                         +
+         "workshop_id": 304,                   +
+         "workshop_name": "Gemcutter's Studio",+
+         "workshop_type": "Jewelcrafting",     +
+         "related_entities": {                 +
+             "product_ids": [                  +
+                 820,                          +
+                 821,                          +
+                 822,                          +
+                 823                           +
+             ],                                +
+             "project_ids": [                  +
+                 705,                          +
+                 708                           +
+             ],                                +
+             "material_ids": [                 +
+                 206,                          +
+                 213,                          +
+                 217,                          +
+                 220                           +
+             ],                                +
+             "craftsdwarf_ids": [              +
+                 105,                          +
+                 112                           +
+             ]                                 +
+         },                                    +
+         "num_craftsdwarves": 2,               +
+         "daily_production_rate": 42.67,       +
+         "total_production_value": 225200,     +
+         "total_quantity_produced": 128,       +
+         "value_per_material_unit": 1501.33,   +
+         "average_craftsdwarf_skill": 8.50,    +
+         "material_conversion_ratio": 0.85,    +
+         "skill_quality_correlation": 0.89,    +
+         "workshop_utilization_percent": 60.00 +
+     }                                         +
+ ]
+(1 row)
+

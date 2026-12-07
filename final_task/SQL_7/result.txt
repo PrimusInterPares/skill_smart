@@ -1,0 +1,244 @@
+                        result                        
+------------------------------------------------------
+ {                                                   +
+     "trade_timeline": {                             +
+         "trade_growth": [                           +
+             {                                       +
+                 "year": 2025,                       +
+                 "quarter": 1,                       +
+                 "quarterly_value": 400000,          +
+                 "trade_diversity": 6,               +
+                 "quarterly_balance": 40000          +
+             },                                      +
+             {                                       +
+                 "year": 2025,                       +
+                 "quarter": 2,                       +
+                 "quarterly_value": 300000,          +
+                 "trade_diversity": 3,               +
+                 "quarterly_balance": 80000          +
+             },                                      +
+             {                                       +
+                 "year": 2025,                       +
+                 "quarter": 3,                       +
+                 "quarterly_value": 500000,          +
+                 "trade_diversity": 4,               +
+                 "quarterly_balance": 190000         +
+             },                                      +
+             {                                       +
+                 "year": 2025,                       +
+                 "quarter": 4,                       +
+                 "quarterly_value": 170000,          +
+                 "trade_diversity": 3,               +
+                 "quarterly_balance": -100000        +
+             },                                      +
+             {                                       +
+                 "year": 2026,                       +
+                 "quarter": 1,                       +
+                 "quarterly_value": 601000,          +
+                 "trade_diversity": 5,               +
+                 "quarterly_balance": 321000         +
+             },                                      +
+             {                                       +
+                 "year": 2026,                       +
+                 "quarter": 2,                       +
+                 "quarterly_value": 430500,          +
+                 "trade_diversity": 5,               +
+                 "quarterly_balance": -500           +
+             }                                       +
+         ]                                           +
+     },                                              +
+     "civilization_data": {                          +
+         "civilization_trade_data": [                +
+             {                                       +
+                 "caravan_ids": [                    +
+                     1301,                           +
+                     1305,                           +
+                     1308                            +
+                 ],                                  +
+                 "trade_balance": 440000,            +
+                 "total_caravans": 3,                +
+                 "civilization_type": "Human",       +
+                 "total_trade_value": 820000,        +
+                 "trade_relationship": "Favorable",  +
+                 "diplomatic_correlation": 0.98      +
+             },                                      +
+             {                                       +
+                 "caravan_ids": [                    +
+                     1303,                           +
+                     1310                            +
+                 ],                                  +
+                 "trade_balance": 210000,            +
+                 "total_caravans": 2,                +
+                 "civilization_type": "Dwarven",     +
+                 "total_trade_value": 610000,        +
+                 "trade_relationship": "Favorable",  +
+                 "diplomatic_correlation": 1.00      +
+             },                                      +
+             {                                       +
+                 "caravan_ids": [                    +
+                     1302,                           +
+                     1306,                           +
+                     1309                            +
+                 ],                                  +
+                 "trade_balance": -280000,           +
+                 "total_caravans": 3,                +
+                 "civilization_type": "Elven",       +
+                 "total_trade_value": 530000,        +
+                 "trade_relationship": "Unfavorable",+
+                 "diplomatic_correlation": 0.92      +
+             },                                      +
+             {                                       +
+                 "caravan_ids": [                    +
+                     1304,                           +
+                     1311                            +
+                 ],                                  +
+                 "trade_balance": 160000,            +
+                 "total_caravans": 2,                +
+                 "civilization_type": "Gnome",       +
+                 "total_trade_value": 440000,        +
+                 "trade_relationship": "Favorable",  +
+                 "diplomatic_correlation": 1.00      +
+             },                                      +
+             {                                       +
+                 "caravan_ids": [                    +
+                     1                               +
+                 ],                                  +
+                 "trade_balance": 1000,              +
+                 "total_caravans": 1,                +
+                 "civilization_type": "mountain",    +
+                 "total_trade_value": 1000,          +
+                 "trade_relationship": "Favorable",  +
+                 "diplomatic_correlation": null      +
+             },                                      +
+             {                                       +
+                 "caravan_ids": [                    +
+                     2                               +
+                 ],                                  +
+                 "trade_balance": -500,              +
+                 "total_caravans": 1,                +
+                 "civilization_type": "elven",       +
+                 "total_trade_value": 500,           +
+                 "trade_relationship": "Unfavorable",+
+                 "diplomatic_correlation": null      +
+             },                                      +
+             {                                       +
+                 "caravan_ids": [                    +
+                     1399                            +
+                 ],                                  +
+                 "trade_balance": 0,                 +
+                 "total_caravans": 1,                +
+                 "civilization_type": "Goblin",      +
+                 "total_trade_value": 0,             +
+                 "trade_relationship": "Neutral",    +
+                 "diplomatic_correlation": null      +
+             }                                       +
+         ]                                           +
+     },                                              +
+     "all_time_trade_value": 2401500,                +
+     "export_effectiveness": {                       +
+         "export_effectiveness": [                   +
+             {                                       +
+                 "avg_markup": 2.12,                 +
+                 "export_ratio": 154.0,              +
+                 "product_type": "jewelry",          +
+                 "workshop_ids": [                   +
+                     304                             +
+                 ],                                  +
+                 "workshop_type": "Jewelcrafting"    +
+             },                                      +
+             {                                       +
+                 "avg_markup": 1.87,                 +
+                 "export_ratio": 135.9,              +
+                 "product_type": "gem",              +
+                 "workshop_ids": [                   +
+                     304                             +
+                 ],                                  +
+                 "workshop_type": "Jewelcrafting"    +
+             },                                      +
+             {                                       +
+                 "avg_markup": 2.00,                 +
+                 "export_ratio": 133.3,              +
+                 "product_type": "metal",            +
+                 "workshop_ids": [                   +
+                     2                               +
+                 ],                                  +
+                 "workshop_type": "smelting"         +
+             },                                      +
+             {                                       +
+                 "avg_markup": 1.86,                 +
+                 "export_ratio": 103.8,              +
+                 "product_type": "weapon",           +
+                 "workshop_ids": [                   +
+                     301                             +
+                 ],                                  +
+                 "workshop_type": "Smithy"           +
+             },                                      +
+             {                                       +
+                 "avg_markup": 1.93,                 +
+                 "export_ratio": 103.8,              +
+                 "product_type": "armor",            +
+                 "workshop_ids": [                   +
+                     301                             +
+                 ],                                  +
+                 "workshop_type": "Smithy"           +
+             }                                       +
+         ]                                           +
+     },                                              +
+     "all_time_trade_balance": 530500,               +
+     "total_trading_partners": 7,                    +
+     "critical_import_dependencies": {               +
+         "resource_dependency": [                    +
+             {                                       +
+                 "resource_ids": [                   +
+                     202,                            +
+                     215                             +
+                 ],                                  +
+                 "material_type": "Exotic Metals",   +
+                 "total_imported": 690,              +
+                 "dependency_score": 310.0,          +
+                 "import_diversity": 3               +
+             },                                      +
+             {                                       +
+                 "resource_ids": [                   +
+                     203,                            +
+                     209,                            +
+                     216                             +
+                 ],                                  +
+                 "material_type": "Lumber",          +
+                 "total_imported": 2400,             +
+                 "dependency_score": 297.0,          +
+                 "import_diversity": 3               +
+             },                                      +
+             {                                       +
+                 "resource_ids": [                   +
+                     221,                            +
+                     222                             +
+                 ],                                  +
+                 "material_type": "Silk",            +
+                 "total_imported": 660,              +
+                 "dependency_score": 188.0,          +
+                 "import_diversity": 2               +
+             },                                      +
+             {                                       +
+                 "resource_ids": [                   +
+                     223                             +
+                 ],                                  +
+                 "material_type": "Gems",            +
+                 "total_imported": 280,              +
+                 "dependency_score": 140.0,          +
+                 "import_diversity": 1               +
+             },                                      +
+             {                                       +
+                 "resource_ids": [                   +
+                     4                               +
+                 ],                                  +
+                 "material_type": "wood",            +
+                 "total_imported": 100,              +
+                 "dependency_score": 0.5,            +
+                 "import_diversity": 1               +
+             }                                       +
+         ]                                           +
+     }                                               +
+ }
+(1 row)
+

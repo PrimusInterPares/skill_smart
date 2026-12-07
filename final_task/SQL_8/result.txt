@@ -1,0 +1,303 @@
+                         result                          
+---------------------------------------------------------
+ {                                                      +
+     "unique_attackers": 6,                             +
+     "security_analysis": {                             +
+         "threat_assessment": {                         +
+             "active_threats": [                        +
+                 {                                      +
+                     "creature_ids": [                  +
+                         103                            +
+                     ],                                 +
+                     "threat_level": 5,                 +
+                     "creature_type": "aberration",     +
+                     "estimated_numbers": 1,            +
+                     "last_sighting_date": null,        +
+                     "territory_proximity": null        +
+                 },                                     +
+                 {                                      +
+                     "creature_ids": [                  +
+                         158                            +
+                     ],                                 +
+                     "threat_level": 5,                 +
+                     "creature_type": "Forgotten Beast",+
+                     "estimated_numbers": 1,            +
+                     "last_sighting_date": "2026-05-28",+
+                     "territory_proximity": 3.5         +
+                 },                                     +
+                 {                                      +
+                     "creature_ids": [                  +
+                         2,                             +
+                         101                            +
+                     ],                                 +
+                     "threat_level": 4,                 +
+                     "creature_type": "beast",          +
+                     "estimated_numbers": 37,           +
+                     "last_sighting_date": "2026-02-18",+
+                     "territory_proximity": 1.2         +
+                 },                                     +
+                 {                                      +
+                     "creature_ids": [                  +
+                         124,                           +
+                         126                            +
+                     ],                                 +
+                     "threat_level": 3,                 +
+                     "creature_type": "Goblin",         +
+                     "estimated_numbers": 35,           +
+                     "last_sighting_date": "2026-06-15",+
+                     "territory_proximity": 1.2         +
+                 },                                     +
+                 {                                      +
+                     "creature_ids": [                  +
+                         1,                             +
+                         102                            +
+                     ],                                 +
+                     "threat_level": 3,                 +
+                     "creature_type": "humanoid",       +
+                     "estimated_numbers": 75,           +
+                     "last_sighting_date": "2026-02-15",+
+                     "territory_proximity": 2.5         +
+                 }                                      +
+             ],                                         +
+             "current_threat_level": "Critical"         +
+         },                                             +
+         "security_evolution": [                        +
+             {                                          +
+                 "year": 2024,                          +
+                 "casualties": 9,                       +
+                 "total_attacks": 3,                    +
+                 "defense_success_rate": 66.67,         +
+                 "year_over_year_improvement": null     +
+             },                                         +
+             {                                          +
+                 "year": 2025,                          +
+                 "casualties": 5,                       +
+                 "total_attacks": 4,                    +
+                 "defense_success_rate": 75.00,         +
+                 "year_over_year_improvement": 8.33     +
+             },                                         +
+             {                                          +
+                 "year": 2026,                          +
+                 "casualties": 8,                       +
+                 "total_attacks": 7,                    +
+                 "defense_success_rate": 85.71,         +
+                 "year_over_year_improvement": 10.71    +
+             }                                          +
+         ],                                             +
+         "defense_effectiveness": [                     +
+             {                                          +
+                 "defense_type": "Trap Corridor",       +
+                 "structure_ids": [                     +
+                     183,                               +
+                     184                                +
+                 ],                                     +
+                 "effectiveness_rate": 88.38,           +
+                 "avg_enemy_casualties": 9.8            +
+             },                                         +
+             {                                          +
+                 "defense_type": "Drawbridge",          +
+                 "structure_ids": [                     +
+                     182,                               +
+                     185                                +
+                 ],                                     +
+                 "effectiveness_rate": 85.10,           +
+                 "avg_enemy_casualties": 10.2           +
+             },                                         +
+             {                                          +
+                 "defense_type": "wall",                +
+                 "structure_ids": [                     +
+                     1                                  +
+                 ],                                     +
+                 "effectiveness_rate": 0.75,            +
+                 "avg_enemy_casualties": 4.0            +
+             }                                          +
+         ],                                             +
+         "vulnerability_analysis": [                    +
+             {                                          +
+                 "zone_id": 18,                         +
+                 "zone_name": "Deep Caverns",           +
+                 "defense_coverage": {                  +
+                     "squad_ids": [                     +
+                         401                            +
+                     ],                                 +
+                     "structure_ids": [                 +
+                         185                            +
+                     ]                                  +
+                 },                                     +
+                 "fortification_level": 1.00,           +
+                 "historical_breaches": 3.00,           +
+                 "vulnerability_score": 0.88,           +
+                 "military_response_time": 60.00        +
+             },                                         +
+             {                                          +
+                 "zone_id": 3,                          +
+                 "zone_name": "Trade Quarter",          +
+                 "defense_coverage": {                  +
+                     "squad_ids": [                     +
+                     ],                                 +
+                     "structure_ids": [                 +
+                     ]                                  +
+                 },                                     +
+                 "fortification_level": 1.00,           +
+                 "historical_breaches": 0,              +
+                 "vulnerability_score": 0.27,           +
+                 "military_response_time": 0            +
+             },                                         +
+             {                                          +
+                 "zone_id": 2,                          +
+                 "zone_name": "Mining District",        +
+                 "defense_coverage": {                  +
+                     "squad_ids": [                     +
+                         2                              +
+                     ],                                 +
+                     "structure_ids": [                 +
+                     ]                                  +
+                 },                                     +
+                 "fortification_level": 2.00,           +
+                 "historical_breaches": 0.00,           +
+                 "vulnerability_score": 0.22,           +
+                 "military_response_time": 8.00         +
+             },                                         +
+             {                                          +
+                 "zone_id": 15,                         +
+                 "zone_name": "Eastern Gate",           +
+                 "defense_coverage": {                  +
+                     "squad_ids": [                     +
+                         401,                           +
+                         403                            +
+                     ],                                 +
+                     "structure_ids": [                 +
+                         182,                           +
+                         183,                           +
+                         184                            +
+                     ]                                  +
+                 },                                     +
+                 "fortification_level": 2.00,           +
+                 "historical_breaches": 0.00,           +
+                 "vulnerability_score": 0.20,           +
+                 "military_response_time": 23.67        +
+             },                                         +
+             {                                          +
+                 "zone_id": 1,                          +
+                 "zone_name": "Gate District",          +
+                 "defense_coverage": {                  +
+                     "squad_ids": [                     +
+                         1                              +
+                     ],                                 +
+                     "structure_ids": [                 +
+                         1                              +
+                     ]                                  +
+                 },                                     +
+                 "fortification_level": 3.00,           +
+                 "historical_breaches": 0.00,           +
+                 "vulnerability_score": 0.13,           +
+                 "military_response_time": 12.00        +
+             },                                         +
+             {                                          +
+                 "zone_id": 12,                         +
+                 "zone_name": "Main Hall",              +
+                 "defense_coverage": {                  +
+                     "squad_ids": [                     +
+                         403                            +
+                     ],                                 +
+                     "structure_ids": [                 +
+                     ]                                  +
+                 },                                     +
+                 "fortification_level": 3.00,           +
+                 "historical_breaches": 0,              +
+                 "vulnerability_score": 0.10,           +
+                 "military_response_time": 0            +
+             }                                          +
+         ],                                             +
+         "military_readiness_assessment": [             +
+             {                                          +
+                 "squad_id": 401,                       +
+                 "squad_name": "The Axe Lords",         +
+                 "active_members": 8,                   +
+                 "readiness_score": 0.93,               +
+                 "avg_combat_skill": 7.00,              +
+                 "response_coverage": [                 +
+                     {                                  +
+                         "zone_id": 15,                 +
+                         "response_time": 25            +
+                     },                                 +
+                     {                                  +
+                         "zone_id": 18,                 +
+                         "response_time": 50            +
+                     }                                  +
+                 ],                                     +
+                 "combat_effectiveness": 0.79           +
+             },                                         +
+             {                                          +
+                 "squad_id": 403,                       +
+                 "squad_name": "Crossbow Legends",      +
+                 "active_members": 7,                   +
+                 "readiness_score": 0.68,               +
+                 "avg_combat_skill": 7.00,              +
+                 "response_coverage": [                 +
+                     {                                  +
+                         "zone_id": 12,                 +
+                         "response_time": 5             +
+                     },                                 +
+                     {                                  +
+                         "zone_id": 15,                 +
+                         "response_time": 20            +
+                     }                                  +
+                 ],                                     +
+                 "combat_effectiveness": 0.80           +
+             },                                         +
+             {                                          +
+                 "squad_id": 1,                         +
+                 "squad_name": "Axe Guard",             +
+                 "active_members": 2,                   +
+                 "readiness_score": 0.35,               +
+                 "avg_combat_skill": 0.00,              +
+                 "response_coverage": [                 +
+                     {                                  +
+                         "zone_id": 1,                  +
+                         "response_time": 10            +
+                     }                                  +
+                 ],                                     +
+                 "combat_effectiveness": 1.00           +
+             },                                         +
+             {                                          +
+                 "squad_id": 2,                         +
+                 "squad_name": "Hammer Patrol",         +
+                 "active_members": 1,                   +
+                 "readiness_score": 0.00,               +
+                 "avg_combat_skill": 0.00,              +
+                 "response_coverage": [                 +
+                     {                                  +
+                         "zone_id": 2,                  +
+                         "response_time": 15            +
+                     }                                  +
+                 ],                                     +
+                 "combat_effectiveness": 0.00           +
+             },                                         +
+             {                                          +
+                 "squad_id": 3,                         +
+                 "squad_name": "Silver Watch",          +
+                 "active_members": 0,                   +
+                 "readiness_score": 0.00,               +
+                 "avg_combat_skill": 0.00,              +
+                 "response_coverage": [                 +
+                 ],                                     +
+                 "combat_effectiveness": 0.00           +
+             },                                         +
+             {                                          +
+                 "squad_id": 405,                       +
+                 "squad_name": "Reserve Guard",         +
+                 "active_members": 0,                   +
+                 "readiness_score": 0.00,               +
+                 "avg_combat_skill": 0.00,              +
+                 "response_coverage": [                 +
+                 ],                                     +
+                 "combat_effectiveness": 0.00           +
+             }                                          +
+         ]                                              +
+     },                                                 +
+     "total_recorded_attacks": 14,                      +
+     "overall_defense_success_rate": 78.57              +
+ }
+(1 row)
+
