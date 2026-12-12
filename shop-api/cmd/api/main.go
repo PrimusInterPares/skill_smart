@@ -48,15 +48,25 @@ func main() {
 	shopService := service.NewShopService(userRepo, orderRepo)
 	shopHandler := handler.NewShopHandler(shopService)
 
-	mux := http.NewServeMux()
-	mux.HandleFunc("GET /ping", func(w http.ResponseWriter, r *http.Request) {
+	// 3.1. Защищенный роутер для бизнес-эндпоинтов
+	apiMux := http.NewServeMux()
+	shopHandler.RegisterRoutes(apiMux)
+
+	// Оборачиваем весь apiMux в проверку API-ключа
+	protectedAPI := middleware.APIKeyAuth("super-secret-key")(apiMux)
+
+	// 3.2. Публичный корневой роутер
+	rootMux := http.NewServeMux()
+	rootMux.HandleFunc("GET /ping", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		_, _ = w.Write([]byte(`{"status":"ok"}`))
 	})
-	shopHandler.RegisterRoutes(mux)
+	// Все остальные пути ("/") пробрасываем в защищенный sub-mux
+	rootMux.Handle("/", protectedAPI)
 
-	// 4. Оборачиваем роутер в цепочку middleware (снаружи внутрь: Recoverer -> Logger -> mux)
-	var httpHandler http.Handler = mux
+	// 3.3. Общие middleware (Logger и Recoverer) вешаем поверх корневого роутера,
+	// чтобы логировались и 401-е ошибки, и /ping
+	var httpHandler http.Handler = rootMux
 	httpHandler = middleware.Logger(logger)(httpHandler)
 	httpHandler = middleware.Recoverer(logger)(httpHandler)
 

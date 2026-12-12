@@ -63,12 +63,16 @@ func Recoverer(log *slog.Logger) func(http.Handler) http.Handler {
 // APIKeyAuth проверяет заголовок X-API-Key из входящего запроса в постоянном времени,
 // возвращает 401, если ключ пустой или не совпадает с secretKey.
 func APIKeyAuth(secretKey string) func(http.Handler) http.Handler {
+	// конвертация строки в байты делается один раз при старте сервера,
+	// а не на каждый входящий HTTP-запрос.
 	secretBytes := []byte(secretKey)
 
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			apiKey := r.Header.Get("X-API-Key")
 
+			// len(secretBytes) == 0 гарантирует, что если сервер запустили с пустым секретным ключом,
+			// никто не сможет пройти авторизацию.
 			if len(secretBytes) == 0 || subtle.ConstantTimeCompare([]byte(apiKey), secretBytes) != 1 {
 				w.Header().Set("Content-Type", "application/json")
 				w.WriteHeader(http.StatusUnauthorized)
