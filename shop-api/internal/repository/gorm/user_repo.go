@@ -13,6 +13,7 @@ import (
 	"github.com/jackc/pgx/v5/pgconn"
 
 	"gorm.io/gorm"
+	"gorm.io/gorm/clause"
 )
 
 // userModel — отдельная модель для ORM, чтобы не тащить GORM-теги в чистый domain.
@@ -43,27 +44,36 @@ func (r *UserRepo) Create(ctx context.Context, user *domain.User) error {
 		Balance: user.Balance,
 	}
 
-	if err := r.db.WithContext(ctx).Create(&m).Error; err != nil {
-		var pgErr *pgconn.PgError
-		if errors.As(err, &pgErr) && pgErr.Code == "23505" {
-			return domain.ErrAlreadyExists
-		}
-		return fmt.Errorf("gorm create user: %w", err)
+	err := r.db.WithContext(ctx).Create(&m).Error
+
+	if err == nil {
+		user.ID = m.ID
+		user.CreatedAt = m.CreatedAt
+		return nil
 	}
 
-	user.ID = m.ID
-	user.CreatedAt = m.CreatedAt
-	return nil
+	var pgErr *pgconn.PgError
+	if errors.As(err, &pgErr) && pgErr.Code == "23505" {
+		return domain.ErrAlreadyExists
+	}
+
+	return fmt.Errorf("gorm create user: %w", err)
 }
 
-func (r *UserRepo) GetByID(ctx context.Context, id uuid.UUID) (*domain.User, error) {
+func (r *UserRepo) Deposit(ctx context.Context, userID uuid.UUID, amount int64) (*domain.User, error) {
 	var m userModel
-	err := r.db.WithContext(ctx).First(&m, "id = ?", id).Error
-	if err != nil {
-		if errors.Is(err, gorm.ErrRecordNotFound) {
-			return nil, domain.ErrNotFound
-		}
-		return nil, fmt.Errorf("gorm get user: %w", err)
+	res := r.db.WithContext(ctx).
+		Model(&m).
+		Clauses(clause.Returning{}).
+		Where("id = ?", userID).
+		Update("balance", gorm.Expr("balance + ?", amount))
+
+	if res.Error != nil {
+		return nil, fmt.Errorf("gorm deposit: %w", res.Error)
+	}
+
+	if res.RowsAffected == 0 {
+		return nil, domain.ErrNotFound
 	}
 
 	return &domain.User{
@@ -73,4 +83,25 @@ func (r *UserRepo) GetByID(ctx context.Context, id uuid.UUID) (*domain.User, err
 		Balance:   m.Balance,
 		CreatedAt: m.CreatedAt,
 	}, nil
+}
+
+func (r *UserRepo) GetByID(ctx context.Context, id uuid.UUID) (*domain.User, error) {
+	var m userModel
+	err := r.db.WithContext(ctx).First(&m, "id = ?", id).Error
+
+	if err == nil {
+		return &domain.User{
+			ID:        m.ID,
+			Email:     m.Email,
+			Name:      m.Name,
+			Balance:   m.Balance,
+			CreatedAt: m.CreatedAt,
+		}, nil
+	}
+
+	if errors.Is(err, gorm.ErrRecordNotFound) {
+		return nil, domain.ErrNotFound
+	}
+
+	return nil, fmt.Errorf("gorm get user: %w", err)
 }

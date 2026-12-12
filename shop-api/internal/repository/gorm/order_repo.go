@@ -34,41 +34,45 @@ func NewOrderRepo(db *gorm.DB) *OrderRepo {
 }
 
 func (r *OrderRepo) CreateWithBalanceDeduction(ctx context.Context, order *domain.Order) error {
-	// GORM сам делает Begin, Commit при возврате nil и Rollback при возврате ошибки
 	return r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
-		var u userModel
-		err := tx.Clauses(clause.Locking{Strength: "UPDATE"}).
-			First(&u, "id = ?", order.UserID).Error
-		if err != nil {
-			if errors.Is(err, gorm.ErrRecordNotFound) {
-				return domain.ErrNotFound
-			}
-			return fmt.Errorf("gorm lock user: %w", err)
-		}
-
-		if u.Balance < order.Amount {
-			return domain.ErrInsufficientFunds
-		}
-
-		if err := tx.Model(&userModel{}).
-			Where("id = ?", order.UserID).
-			Update("balance", gorm.Expr("balance - ?", order.Amount)).Error; err != nil {
-			return fmt.Errorf("gorm update balance: %w", err)
-		}
-
-		m := orderModel{
-			UserID: order.UserID,
-			Amount: order.Amount,
-			Status: order.Status,
-		}
-		if err := tx.Create(&m).Error; err != nil {
-			return fmt.Errorf("gorm create order: %w", err)
-		}
-
-		order.ID = m.ID
-		order.CreatedAt = m.CreatedAt
-		return nil
+		return r.createOrderInTx(tx, order)
 	})
+}
+
+func (r *OrderRepo) createOrderInTx(tx *gorm.DB, order *domain.Order) error {
+	var u userModel
+	err := tx.Clauses(clause.Locking{Strength: "UPDATE"}).
+		First(&u, "id = ?", order.UserID).Error
+
+	if errors.Is(err, gorm.ErrRecordNotFound) {
+		return domain.ErrNotFound
+	}
+	if err != nil {
+		return fmt.Errorf("gorm lock user: %w", err)
+	}
+	if u.Balance < order.Amount {
+		return domain.ErrInsufficientFunds
+	}
+
+	err = tx.Model(&userModel{}).
+		Where("id = ?", order.UserID).
+		Update("balance", gorm.Expr("balance - ?", order.Amount)).Error
+	if err != nil {
+		return fmt.Errorf("gorm update balance: %w", err)
+	}
+
+	m := orderModel{
+		UserID: order.UserID,
+		Amount: order.Amount,
+		Status: order.Status,
+	}
+	if err := tx.Create(&m).Error; err != nil {
+		return fmt.Errorf("gorm create order: %w", err)
+	}
+
+	order.ID = m.ID
+	order.CreatedAt = m.CreatedAt
+	return nil
 }
 
 func (r *OrderRepo) ListByUserID(ctx context.Context, userID uuid.UUID) ([]domain.Order, error) {

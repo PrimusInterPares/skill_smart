@@ -27,26 +27,34 @@ func (r *OrderRepo) CreateWithBalanceDeduction(ctx context.Context, order *domai
 		return fmt.Errorf("begin tx: %w", err)
 	}
 	// Гарантируем откат, если выйдем по ошибке или панике (после Commit это no-op)
-	defer tx.Rollback(ctx)
+	defer func() {
+		_ = tx.Rollback(ctx)
+	}()
 
 	// 2. Блокируем строку пользователя (FOR UPDATE) и читаем его текущий баланс
 	var currentBalance int64
 	err = tx.QueryRow(ctx, `SELECT balance FROM users WHERE id = $1 FOR UPDATE`, order.UserID).
 		Scan(&currentBalance)
-	if err != nil {
-		if errors.Is(err, pgx.ErrNoRows) {
-			return domain.ErrNotFound
-		}
-		return fmt.Errorf("select user for update: %w", err)
+
+	if err == nil {
+		return r.createDeductionOrder(ctx, tx, currentBalance, order)
 	}
 
+	if errors.Is(err, pgx.ErrNoRows) {
+		return domain.ErrNotFound
+	}
+
+	return fmt.Errorf("select user for update: %w", err)
+}
+
+func (r *OrderRepo) createDeductionOrder(ctx context.Context, tx pgx.Tx, currBalance int64, order *domain.Order) error {
 	// 3. Проверяем, хватает ли денег
-	if currentBalance < order.Amount {
+	if currBalance < order.Amount {
 		return domain.ErrInsufficientFunds
 	}
 
 	// 4. Списываем средства
-	_, err = tx.Exec(ctx, `UPDATE users SET balance = balance - $1 WHERE id = $2`, order.Amount, order.UserID)
+	_, err := tx.Exec(ctx, `UPDATE users SET balance = balance - $1 WHERE id = $2`, order.Amount, order.UserID)
 	if err != nil {
 		return fmt.Errorf("update user balance: %w", err)
 	}
@@ -57,6 +65,7 @@ func (r *OrderRepo) CreateWithBalanceDeduction(ctx context.Context, order *domai
 		VALUES ($1, $2, $3)
 		RETURNING id, created_at
 	`, order.UserID, order.Amount, order.Status).Scan(&order.ID, &order.CreatedAt)
+
 	if err != nil {
 		return fmt.Errorf("insert order: %w", err)
 	}
@@ -76,9 +85,11 @@ func (r *OrderRepo) ListByUserID(ctx context.Context, userID uuid.UUID) ([]domai
 		WHERE user_id = $1
 		ORDER BY id DESC
 	`, userID)
+
 	if err != nil {
 		return nil, fmt.Errorf("query orders: %w", err)
 	}
+
 	defer rows.Close()
 
 	var orders []domain.Order
@@ -87,6 +98,7 @@ func (r *OrderRepo) ListByUserID(ctx context.Context, userID uuid.UUID) ([]domai
 		if err := rows.Scan(&o.ID, &o.UserID, &o.Amount, &o.Status, &o.CreatedAt); err != nil {
 			return nil, fmt.Errorf("scan order: %w", err)
 		}
+
 		orders = append(orders, o)
 	}
 

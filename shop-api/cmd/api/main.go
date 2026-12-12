@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"errors"
+	"fmt"
 	"log/slog"
 	"net/http"
 	"os"
@@ -25,21 +26,28 @@ func main() {
 	}))
 	slog.SetDefault(logger)
 
+	if err := run(logger); err != nil {
+		logger.Error("application stopped with error", slog.Any("error", err))
+		os.Exit(1)
+	}
+}
+
+func run(logger *slog.Logger) error {
 	// 2. Контекст, который автоматически отменится при получении SIGINT (Ctrl+C) или SIGTERM (Docker stop)
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
-	dsn := "postgres://shop_user:shop_password@localhost:54321/shop_db?sslmode=disable"
+	dsn := getEnv("DATABASE_URL", "postgres://shop_user:shop_password@localhost:54321/shop_db?sslmode=disable")
+	apiKey := getEnv("API_SECRET_KEY", "super-secret-key")
+
 	pool, err := pgxpool.New(ctx, dsn)
 	if err != nil {
-		logger.Error("failed to create db pool", slog.Any("error", err))
-		os.Exit(1)
+		return fmt.Errorf("create db pool: %w", err)
 	}
 	defer pool.Close()
 
 	if err := pool.Ping(ctx); err != nil {
-		logger.Error("failed to ping db", slog.Any("error", err))
-		os.Exit(1)
+		return fmt.Errorf("ping db: %w", err)
 	}
 
 	// 3. Сборка слоев
@@ -53,11 +61,11 @@ func main() {
 	shopHandler.RegisterRoutes(apiMux)
 
 	// Оборачиваем весь apiMux в проверку API-ключа
-	protectedAPI := middleware.APIKeyAuth("super-secret-key")(apiMux)
+	protectedAPI := middleware.APIKeyAuth(apiKey)(apiMux)
 
 	// 3.2. Публичный корневой роутер
 	rootMux := http.NewServeMux()
-	rootMux.HandleFunc("GET /ping", func(w http.ResponseWriter, r *http.Request) {
+	rootMux.HandleFunc("GET /ping", func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		_, _ = w.Write([]byte(`{"status":"ok"}`))
 	})
@@ -80,25 +88,38 @@ func main() {
 	}
 
 	// 6. Запускаем сервер в отдельной горутине, чтобы main мог ждать сигнал остановки
+	errCh := make(chan error, 1)
 	go func() {
 		logger.Info("server starting", slog.String("addr", srv.Addr))
 		if err := srv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
-			logger.Error("server failed", slog.Any("error", err))
-			os.Exit(1)
+			errCh <- err
 		}
 	}()
 
 	// Блокируемся здесь, пока не придет SIGINT или SIGTERM
-	<-ctx.Done()
-	logger.Info("shutting down server gracefully...")
+	select {
+	case <-ctx.Done():
+		logger.Info("shutting down server gracefully...")
+	case err := <-errCh:
+		return fmt.Errorf("server error: %w", err)
+	}
 
-	// Даем активным запросам до 10 секунд на завершение
 	shutdownCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
 
 	if err := srv.Shutdown(shutdownCtx); err != nil {
-		logger.Error("graceful shutdown failed", slog.Any("error", err))
+		return fmt.Errorf("graceful shutdown: %w", err)
 	}
 
 	logger.Info("server stopped")
+
+	return nil
+}
+
+func getEnv(key, fallback string) string {
+	if val := os.Getenv(key); val != "" {
+		return val
+	}
+
+	return fallback
 }
