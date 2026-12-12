@@ -41,6 +41,16 @@ func (s *ShopService) CreateUser(ctx context.Context, email, name string, initia
 	return user, nil
 }
 
+func (s *ShopService) Deposit(ctx context.Context, userID uuid.UUID, amount int64) (*domain.User, error) {
+	if amount <= 0 {
+		return nil, ErrInvalidInput
+	}
+
+	user, err := s.users.Deposit(ctx, userID, amount)
+
+	return user, err
+}
+
 func (s *ShopService) GetUser(ctx context.Context, id uuid.UUID) (*domain.User, error) {
 	return s.users.GetByID(ctx, id)
 }

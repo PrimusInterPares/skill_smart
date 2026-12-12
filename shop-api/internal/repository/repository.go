@@ -11,6 +11,7 @@ import (
 
 type UserRepository interface {
 	Create(ctx context.Context, user *domain.User) error
+	Deposit(ctx context.Context, userID uuid.UUID, amount int64) (*domain.User, error)
 	GetByID(ctx context.Context, id uuid.UUID) (*domain.User, error)
 }
 

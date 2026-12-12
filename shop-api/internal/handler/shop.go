@@ -23,6 +23,7 @@ func NewShopHandler(svc *service.ShopService) *ShopHandler {
 func (h *ShopHandler) RegisterRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /users", h.createUser)
 	mux.HandleFunc("GET /users/{id}", h.getUser)
+	mux.HandleFunc("POST /users/{id}/deposit", h.deposit)
 	mux.HandleFunc("POST /users/{id}/orders", h.createOrder)
 	mux.HandleFunc("GET /users/{id}/orders", h.getUserOrders)
 }
@@ -57,6 +58,32 @@ func (h *ShopHandler) getUser(w http.ResponseWriter, r *http.Request) {
 	}
 
 	user, err := h.svc.GetUser(r.Context(), id)
+	if err != nil {
+		handleServiceError(w, err)
+		return
+	}
+
+	writeJSON(w, http.StatusOK, user)
+}
+
+type depositRequest struct {
+	Amount int64 `json:"amount"`
+}
+
+func (h *ShopHandler) deposit(w http.ResponseWriter, r *http.Request) {
+	userID, err := uuid.Parse(r.PathValue("id"))
+	if err != nil {
+		writeError(w, http.StatusBadRequest, "invalid user id")
+		return
+	}
+
+	var req depositRequest
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		writeError(w, http.StatusBadRequest, "invalid json body")
+		return
+	}
+
+	user, err := h.svc.Deposit(r.Context(), userID, req.Amount)
 	if err != nil {
 		handleServiceError(w, err)
 		return
