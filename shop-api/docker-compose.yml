@@ -17,5 +17,21 @@ services:
       timeout: 5s
       retries: 5
 
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: shop_api
+    environment:
+      # Внутри Docker-сети сервисы обращаются друг к другу по имени сервиса ("postgres") и внутреннему порту (5432)!
+      DATABASE_URL: postgres://shop_user:shop_password@postgres:5432/shop_db?sslmode=disable
+      API_SECRET_KEY: super-secret-key
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
 volumes:
   pg_data:
