@@ -112,4 +112,26 @@ func TestShopService(t *testing.T) {
 			t.Fatalf("expected ErrInvalidInput on empty email, got %v", err)
 		}
 	})
+
+	t.Run("edge cases and getters", func(t *testing.T) {
+		user, _ := svc.CreateUser(ctx, "edge@example.com", "Edge", 500)
+
+		gotUser, err := svc.GetUser(ctx, user.ID)
+		if err != nil || gotUser.Email != "edge@example.com" {
+			t.Fatalf("expected user edge@example.com, got %v (err: %v)", gotUser, err)
+		}
+
+		if _, err := svc.Deposit(ctx, user.ID, -100); !errors.Is(err, service.ErrInvalidInput) {
+			t.Errorf("expected ErrInvalidInput on negative deposit, got %v", err)
+		}
+
+		if _, err := svc.CreateOrder(ctx, user.ID, 0); !errors.Is(err, service.ErrInvalidInput) {
+			t.Errorf("expected ErrInvalidInput on zero order, got %v", err)
+		}
+
+		orders, err := svc.GetUserOrders(ctx, user.ID)
+		if err != nil || len(orders) != 0 {
+			t.Errorf("expected 0 orders, got %d (err: %v)", len(orders), err)
+		}
+	})
 }
