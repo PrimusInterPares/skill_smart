@@ -31,6 +31,22 @@ func TestNewQueues_InitialState(t *testing.T) {
 	assert.Equal(t, deque.StatusNil, d.GetRemoveTailStatus())
 }
 
+func TestZeroValueQueues(t *testing.T) {
+	var q deque.Queue[int]
+	assert.Equal(t, 0, q.Size())
+	q.AddTail(10)
+	assert.Equal(t, 1, q.Size())
+	assert.Equal(t, 10, q.Front())
+	assert.Equal(t, deque.StatusOk, q.GetFrontStatus())
+
+	var d deque.Deque[int]
+	assert.Equal(t, 0, d.Size())
+	d.AddFront(20)
+	assert.Equal(t, 1, d.Size())
+	assert.Equal(t, 20, d.Tail())
+	assert.Equal(t, deque.StatusOk, d.GetTailStatus())
+}
+
 func TestQueue_EmptyPreconditionsAndFIFO(t *testing.T) {
 	q := deque.NewQueue[string]()
 

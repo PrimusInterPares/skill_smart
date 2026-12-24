@@ -45,6 +45,7 @@ func NewParentQueue[T any]() *ParentQueue[T] {
 //
 // Postcondition: a new item as added as a the tail of the parent queue.
 func (pd *ParentQueue[T]) AddTail(itm T) {
+	pd.ensureStorage()
 	pd.elements.AddTail(itm)
 }
 
@@ -54,6 +55,7 @@ func (pd *ParentQueue[T]) AddTail(itm T) {
 // Postcondition: the head item is deleted from the parent queue, StatusOk is set;
 // if the precondition is violated, the parent queue is unchanged, StatusErr is set.
 func (pd *ParentQueue[T]) RemoveFront() {
+	pd.ensureStorage()
 	pd.elements.RemoveFront()
 	pd.removeFrontStatus = pd.elements.GetRemoveFrontStatus()
 }
@@ -62,6 +64,7 @@ func (pd *ParentQueue[T]) RemoveFront() {
 //
 // Postcondition: deletes all elements, sets all statuses to StatusNil.
 func (pd *ParentQueue[T]) Clear() {
+	pd.ensureStorage()
 	pd.elements.Clear()
 	pd.frontStatus = StatusNil
 	pd.removeFrontStatus = StatusNil
@@ -69,6 +72,7 @@ func (pd *ParentQueue[T]) Clear() {
 
 // Size returns the amount of elements on the parent queue.
 func (pd *ParentQueue[T]) Size() int {
+	pd.ensureStorage()
 	return pd.elements.Size()
 }
 
@@ -78,6 +82,7 @@ func (pd *ParentQueue[T]) Size() int {
 // Postcondition: the head element is returned, StatusOk is set;
 // if the precondition is violated, the zero value is returned, StatusErr is set.
 func (pd *ParentQueue[T]) Front() T {
+	pd.ensureStorage()
 	result := pd.elements.Front()
 	pd.frontStatus = pd.elements.GetFrontStatus()
 
@@ -92,6 +97,12 @@ func (pd *ParentQueue[T]) GetRemoveFrontStatus() Status {
 // GetFrontStatus returns the status of the last Front() call.
 func (pd *ParentQueue[T]) GetFrontStatus() Status {
 	return pd.frontStatus
+}
+
+func (pd *ParentQueue[T]) ensureStorage() {
+	if pd.elements == nil {
+		pd.elements = newDoublyLinkedList[T]()
+	}
 }
 
 // ---
@@ -126,31 +137,46 @@ func NewDeque[T any]() *Deque[T] {
 	}
 }
 
-// AddFront
+// AddFront adds a new item to the head of the deque.
 //
-// Postcondition:
-func (d *Deque[T]) AddFront(val T) {}
+// Postcondition: a new item as added as a the head of the deque.
+func (d *Deque[T]) AddFront(val T) {
+	d.ensureStorage()
+	d.elements.AddFront(val)
+}
 
-// RemoveTail
+// RemoveTail removes an item from the tail of the deque.
 //
-// Precondition:
-// Postcondition:
-func (d *Deque[T]) RemoveTail() {}
+// Precondition: the deque is not empty.
+// Postcondition: the tail item is deleted from the deque, StatusOk is set;
+// if the precondition is violated, the deque is unchanged, StatusErr is set.
+func (d *Deque[T]) RemoveTail() {
+	d.ensureStorage()
+	d.elements.RemoveTail()
+	d.removeTailStatus = d.elements.GetRemoveTailStatus()
+}
 
 // Clear deletes all elements from the deque and resets all statuses.
 //
 // Postcondition: deletes all elements, sets all statuses to StatusNil.
 func (d *Deque[T]) Clear() {
-	d.elements.Clear()
+	d.ParentQueue.Clear()
 	d.tailStatus = StatusNil
-	d.removeFrontStatus = StatusNil
+	d.removeTailStatus = StatusNil
 }
 
-// Tail
+// Tail returns the tail element of the deque.
 //
-// Precondition:
-// Postcondition:
-func (d *Deque[T]) Tail() {}
+// Precondition: the deque is not empty.
+// Postcondition: the tail element is returned, StatusOk is set;
+// if the precondition is violated, the zero value is returned, StatusErr is set.
+func (d *Deque[T]) Tail() T {
+	d.ensureStorage()
+	result := d.elements.Tail()
+	d.tailStatus = d.elements.GetTailStatus()
+
+	return result
+}
 
 // GetTailStatus returns the status of the last Tail() call.
 func (d *Deque[T]) GetTailStatus() Status {
