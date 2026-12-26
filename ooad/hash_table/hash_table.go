@@ -30,7 +30,7 @@ type HashTable[T any] struct {
 	capacity     int // max size
 	count        int
 	elements     []slot[T]
-	step         int
+	probe        probingFunc
 	seed         maphash.Seed
 	addStatus    Status
 	removeStatus Status
@@ -47,7 +47,7 @@ func NewHashTable[T any](maxSize int) (*HashTable[T], error) {
 
 	return &HashTable[T]{
 		capacity:     maxSize,
-		step:         findCoprimeStep(maxSize),
+		probe:        newLinearProbing(maxSize),
 		elements:     make([]slot[T], maxSize),
 		seed:         maphash.MakeSeed(),
 		addStatus:    StatusNil,
@@ -138,29 +138,25 @@ func (ht *HashTable[T]) hashFun(val T) int {
 }
 
 func (ht *HashTable[T]) seekSlot(val T) int {
-	index := ht.hashFun(val)
+	baseHash := ht.hashFun(val)
 	firstTombstone := -1
 
-	for range ht.capacity {
+	for attempt := range ht.capacity {
+		index := ht.probe(baseHash, attempt, ht.capacity)
 		element := ht.elements[index]
 
-		if element.isEmpty() && firstTombstone != -1 { // 1. reuse tombstone
+		if element.isEmpty() && firstTombstone != -1 {
 			return firstTombstone
 		}
-
 		if element.isEmpty() {
-			return index // 2. use empty slot
+			return index
 		}
-
-		if element.isOccupied() && ht.isEqual(ht.elements[index].value, val) {
-			return index // 3. value already exists
+		if element.isOccupied() && ht.isEqual(element.value, val) {
+			return index
 		}
-
 		if element.isDeleted() && firstTombstone == -1 {
-			firstTombstone = index // store first tombstone met for reuse
+			firstTombstone = index
 		}
-
-		index = (index + ht.step) % ht.capacity
 	}
 
 	return firstTombstone
@@ -191,6 +187,8 @@ func gcd(a, b int) int {
 	return a
 }
 
+// ---
+
 type slot[T any] struct {
 	value  T
 	status slotStatus
@@ -217,4 +215,16 @@ func (s *slot[T]) isEmpty() bool {
 
 func (s *slot[T]) isDeleted() bool {
 	return s.status == statusDeleted
+}
+
+// ---
+
+type probingFunc func(hash, attempt, capacity int) int
+
+func newLinearProbing(maxSize int) probingFunc {
+	step := findCoprimeStep(maxSize)
+
+	return func(hash, attempt, capacity int) int {
+		return (hash + (attempt%capacity)*step) % capacity
+	}
 }
