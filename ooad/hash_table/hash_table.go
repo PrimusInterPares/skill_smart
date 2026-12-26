@@ -8,6 +8,10 @@ import (
 	"reflect"
 )
 
+var (
+	ErrNonPositiveCapacity = errors.New("hash size must be positive")
+)
+
 type Status int
 type slotStatus byte
 
@@ -22,15 +26,10 @@ const (
 	statusDeleted  slotStatus = 2 // Slot is deleted (tombstone)
 )
 
-var (
-	ErrNonPositiveCapacity = errors.New("hash size must be positive")
-)
-
 type HashTable[T any] struct {
 	capacity     int // max size
 	count        int
-	slots        []T
-	statuses     []slotStatus
+	elements     []slot[T]
 	step         int
 	seed         maphash.Seed
 	addStatus    Status
@@ -49,8 +48,7 @@ func NewHashTable[T any](maxSize int) (*HashTable[T], error) {
 	return &HashTable[T]{
 		capacity:     maxSize,
 		step:         findCoprimeStep(maxSize),
-		slots:        make([]T, maxSize),
-		statuses:     make([]slotStatus, maxSize),
+		elements:     make([]slot[T], maxSize),
 		seed:         maphash.MakeSeed(),
 		addStatus:    StatusNil,
 		removeStatus: StatusNil,
@@ -70,11 +68,10 @@ func (ht *HashTable[T]) Add(val T) {
 		return
 	}
 
-	if !ht.isOccupied(ht.statuses[index]) {
+	if !ht.elements[index].isOccupied() {
 		ht.count++
 	}
-	ht.slots[index] = val
-	ht.statuses[index] = statusOccupied
+	ht.elements[index].occupy(val)
 	ht.addStatus = StatusOk
 }
 
@@ -87,13 +84,11 @@ func (ht *HashTable[T]) Remove(val T) {
 	ht.removeStatus = StatusErr
 
 	index := ht.seekSlot(val)
-	if index == -1 || !ht.isOccupied(ht.statuses[index]) {
+	if index == -1 || !ht.elements[index].isOccupied() {
 		return
 	}
 
-	var zero T
-	ht.slots[index] = zero
-	ht.statuses[index] = statusDeleted
+	ht.elements[index].delete()
 	ht.count--
 	ht.removeStatus = StatusOk
 }
@@ -102,8 +97,7 @@ func (ht *HashTable[T]) Remove(val T) {
 //
 // Postcondition: all elements are deleted, size is 0, all statuses are StatusNil.
 func (ht *HashTable[T]) Clear() {
-	ht.slots = make([]T, ht.capacity)
-	ht.statuses = make([]slotStatus, ht.capacity)
+	ht.elements = make([]slot[T], ht.capacity)
 	ht.count = 0
 	ht.addStatus = StatusNil
 	ht.removeStatus = StatusNil
@@ -118,7 +112,7 @@ func (ht *HashTable[T]) Size() int {
 func (ht *HashTable[T]) Contains(val T) bool {
 	index := ht.seekSlot(val)
 
-	return index != -1 && ht.isOccupied(ht.statuses[index])
+	return index != -1 && ht.elements[index].isOccupied()
 }
 
 // GetAddStatus returns the status of the last Add() call.
@@ -148,21 +142,21 @@ func (ht *HashTable[T]) seekSlot(val T) int {
 	firstTombstone := -1
 
 	for range ht.capacity {
-		status := ht.statuses[index]
+		element := ht.elements[index]
 
-		if ht.isEmpty(status) && firstTombstone != -1 { // 1. reuse tombstone
+		if element.isEmpty() && firstTombstone != -1 { // 1. reuse tombstone
 			return firstTombstone
 		}
 
-		if ht.isEmpty(status) {
+		if element.isEmpty() {
 			return index // 2. use empty slot
 		}
 
-		if ht.isOccupied(status) && ht.isEqual(ht.slots[index], val) {
+		if element.isOccupied() && ht.isEqual(ht.elements[index].value, val) {
 			return index // 3. value already exists
 		}
 
-		if ht.isDeleted(status) && firstTombstone == -1 {
+		if element.isDeleted() && firstTombstone == -1 {
 			firstTombstone = index // store first tombstone met for reuse
 		}
 
@@ -172,33 +166,16 @@ func (ht *HashTable[T]) seekSlot(val T) int {
 	return firstTombstone
 }
 
-func (ht *HashTable[T]) isOccupied(status slotStatus) bool {
-	return status == statusOccupied
-}
-
-func (ht *HashTable[T]) isEmpty(status slotStatus) bool {
-	return status == statusEmpty
-}
-
-func (ht *HashTable[T]) isDeleted(status slotStatus) bool {
-	return status == statusDeleted
-}
-
 func findCoprimeStep(maxSize int) int {
 	if maxSize == 1 {
 		return 1
 	}
 
-	step := 2
-	for step <= maxSize {
+	for step := 2; ; step++ {
 		if areCoprime(maxSize, step) {
 			return step
 		}
-
-		step++
 	}
-
-	return step
 }
 
 func areCoprime(a, b int) bool {
@@ -212,4 +189,32 @@ func gcd(a, b int) int {
 	}
 
 	return a
+}
+
+type slot[T any] struct {
+	value  T
+	status slotStatus
+}
+
+func (s *slot[T]) occupy(val T) {
+	s.value = val
+	s.status = statusOccupied
+}
+
+func (s *slot[T]) delete() {
+	var zero T
+	s.value = zero
+	s.status = statusDeleted
+}
+
+func (s *slot[T]) isOccupied() bool {
+	return s.status == statusOccupied
+}
+
+func (s *slot[T]) isEmpty() bool {
+	return s.status == statusEmpty
+}
+
+func (s *slot[T]) isDeleted() bool {
+	return s.status == statusDeleted
 }
